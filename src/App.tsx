@@ -10,26 +10,29 @@ import NotFound from "@/pages/NotFound";
 
 // Layout
 import AppLayout from "@/components/AppLayout";
+import AuthProvider from "@/components/AuthProvider";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Public */}
-        <Route path="/login" element={<Login />} />
+      <AuthProvider>
+        <Routes>
+          {/* Public */}
+          <Route path="/login" element={<Login />} />
 
-        {/* App */}
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/routines" element={<Routines />} />
-          <Route path="/session/:sessionId" element={<Session />} />
-          <Route path="/exercises" element={<Exercises />} />
-        </Route>
+          {/* App */}
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/routines" element={<Routines />} />
+            <Route path="/session/:sessionId" element={<Session />} />
+            <Route path="/exercises" element={<Exercises />} />
+          </Route>
 
-        {/* Fallback */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          {/* Fallback */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

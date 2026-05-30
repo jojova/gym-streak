@@ -1,6 +1,15 @@
 import { Outlet, NavLink } from "react-router-dom";
-import { Dumbbell, LayoutDashboard, ListChecks, Flame } from "lucide-react";
+import {
+  Dumbbell,
+  LayoutDashboard,
+  ListChecks,
+  Flame,
+  LogIn,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/authStore";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/lib/supabase";
 
 const navItems = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard },
@@ -9,14 +18,43 @@ const navItems = [
 ];
 
 export default function AppLayout() {
+  const { isLoading, isGuest } = useAuthStore();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <span className="text-muted-foreground text-sm">Loading...</span>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col min-h-screen max-w-md mx-auto relative">
       {/* Header */}
-      <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center gap-2">
-        <Flame className="text-primary" size={20} />
-        <span className="font-semibold text-base tracking-tight">
-          GymStreak
-        </span>
+      <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Flame className="text-primary" size={20} />
+          <span className="font-semibold text-base tracking-tight">
+            GymStreak
+          </span>
+        </div>
+
+        {isGuest ? (
+          <NavLink to="/login">
+            <Button variant="outline" size="sm" className="gap-1.5">
+              <LogIn size={14} />
+              Sign in
+            </Button>
+          </NavLink>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => supabase.auth.signOut()}
+          >
+            Sign out
+          </Button>
+        )}
       </header>
 
       {/* Page content */}
