@@ -1,0 +1,49 @@
+import { Outlet, NavLink } from "react-router-dom";
+import { Dumbbell, LayoutDashboard, ListChecks, Flame } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const navItems = [
+  { to: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { to: "/routines", label: "Routines", icon: ListChecks },
+  { to: "/exercises", label: "Exercises", icon: Dumbbell },
+];
+
+export default function AppLayout() {
+  return (
+    <div className="flex flex-col min-h-screen max-w-md mx-auto relative">
+      {/* Header */}
+      <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center gap-2">
+        <Flame className="text-primary" size={20} />
+        <span className="font-semibold text-base tracking-tight">
+          GymStreak
+        </span>
+      </header>
+
+      {/* Page content */}
+      <main className="flex-1 overflow-y-auto pb-20">
+        <Outlet />
+      </main>
+
+      {/* Bottom nav */}
+      <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-background border-t flex items-center justify-around px-2 py-2 z-10">
+        {navItems.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              cn(
+                "flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-lg text-xs transition-colors",
+                isActive
+                  ? "text-primary font-medium"
+                  : "text-muted-foreground hover:text-foreground",
+              )
+            }
+          >
+            <Icon size={20} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  );
+}
