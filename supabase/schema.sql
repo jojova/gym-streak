@@ -158,7 +158,9 @@ alter table personal_records enable row level security;
 create policy "profiles: own row" on profiles
   for all using (auth.uid() = id);
 
--- Exercises: global ones readable by all, custom ones by owner
+-- Exercises: global ones readable by all (including guests), custom ones by owner
+grant select on exercises to anon;
+
 create policy "exercises: read global" on exercises
   for select using (is_custom = false or created_by = auth.uid());
 
