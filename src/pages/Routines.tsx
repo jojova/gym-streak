@@ -1,25 +1,70 @@
+import { useState } from "react";
 import { Plus, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RoutineCard from "@/features/routine/RoutineCard";
 import { useRoutines } from "@/hooks/useRoutines";
+import {
+  copyRoutineFromTemplate,
+  startSession,
+} from "@/features/routine/routineService";
 import { useAuthStore } from "@/store/authStore";
 import type { RoutineWithDays } from "@/hooks/useRoutines";
 
 export default function Routines() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const { templates, myRoutines, isLoading, error } = useRoutines();
+  const { templates, myRoutines, isLoading, error, refresh } = useRoutines();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [copying, setCopying] = useState<string | null>(null);
+  const [starting, setStarting] = useState<string | null>(null);
 
-  function handleStartSession(routineDayId: string) {
-    // We'll implement session creation shortly
-    console.log("Start session for day:", routineDayId);
+  async function handleStartSession(
+    routineDayId: string,
+    routineDay: RoutineWithDays["days"][0],
+  ) {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    setStarting(routineDayId);
+    setActionError(null);
+
+    const { sessionId, error } = await startSession(
+      routineDayId,
+      user.id,
+      routineDay,
+    );
+
+    if (error || !sessionId) {
+      setActionError(error ?? "Failed to start session");
+    } else {
+      navigate(`/session/${sessionId}`);
+    }
+
+    setStarting(null);
   }
 
   async function handleCopyRoutine(routine: RoutineWithDays) {
-    // We'll implement copy shortly
-    console.log("Copy routine:", routine.name);
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    setCopying(routine.id);
+    setActionError(null);
+
+    const { error } = await copyRoutineFromTemplate(routine, user.id);
+
+    if (error) {
+      setActionError(error);
+    } else {
+      refresh();
+    }
+
+    setCopying(null);
   }
 
   if (isLoading) {
@@ -38,7 +83,6 @@ export default function Routines() {
 
   return (
     <div className="flex flex-col h-full px-4 pt-4">
-      {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-xl font-bold tracking-tight">Routines</h1>
         {user && (
@@ -48,6 +92,12 @@ export default function Routines() {
           </Button>
         )}
       </div>
+
+      {actionError && (
+        <p className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-md mb-3">
+          {actionError}
+        </p>
+      )}
 
       <Tabs defaultValue="templates" className="flex-1">
         <TabsList className="w-full mb-4">
@@ -59,26 +109,20 @@ export default function Routines() {
           </TabsTrigger>
         </TabsList>
 
-        {/* Templates tab */}
         <TabsContent value="templates" className="flex flex-col gap-3">
-          {templates.length === 0 ? (
-            <p className="text-center text-muted-foreground text-sm py-12">
-              No templates available.
-            </p>
-          ) : (
-            templates.map((routine) => (
-              <RoutineCard
-                key={routine.id}
-                routine={routine}
-                isTemplate
-                onStartSession={handleStartSession}
-                onCopyRoutine={handleCopyRoutine}
-              />
-            ))
-          )}
+          {templates.map((routine) => (
+            <RoutineCard
+              key={routine.id}
+              routine={routine}
+              isTemplate
+              onStartSession={(dayId, day) => handleStartSession(dayId, day)}
+              onCopyRoutine={handleCopyRoutine}
+              copyingId={copying}
+              startingId={starting}
+            />
+          ))}
         </TabsContent>
 
-        {/* My routines tab */}
         <TabsContent value="mine" className="flex flex-col gap-3">
           {!user ? (
             <div className="flex flex-col items-center gap-3 py-12">
@@ -94,17 +138,14 @@ export default function Routines() {
               <p className="text-center text-muted-foreground text-sm">
                 No routines yet. Copy a template or create your own.
               </p>
-              <Button size="sm" className="gap-1.5">
-                <Plus size={14} />
-                Create routine
-              </Button>
             </div>
           ) : (
             myRoutines.map((routine) => (
               <RoutineCard
                 key={routine.id}
                 routine={routine}
-                onStartSession={handleStartSession}
+                onStartSession={(dayId, day) => handleStartSession(dayId, day)}
+                startingId={starting}
               />
             ))
           )}

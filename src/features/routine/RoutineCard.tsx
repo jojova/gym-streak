@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Dumbbell, Copy, Play } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Dumbbell,
+  Copy,
+  Play,
+  Loader2,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { RoutineWithDays } from "@/hooks/useRoutines";
@@ -7,8 +14,13 @@ import type { RoutineWithDays } from "@/hooks/useRoutines";
 interface Props {
   routine: RoutineWithDays;
   isTemplate?: boolean;
-  onStartSession: (routineDayId: string) => void;
+  onStartSession: (
+    routineDayId: string,
+    day: RoutineWithDays["days"][0],
+  ) => void;
   onCopyRoutine?: (routine: RoutineWithDays) => void;
+  copyingId?: string | null;
+  startingId?: string | null;
 }
 
 export default function RoutineCard({
@@ -16,9 +28,13 @@ export default function RoutineCard({
   isTemplate = false,
   onStartSession,
   onCopyRoutine,
+  copyingId,
+  startingId,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
+
+  const isCopying = copyingId === routine.id;
 
   return (
     <div className="border rounded-xl overflow-hidden">
@@ -69,77 +85,91 @@ export default function RoutineCard({
                 size="sm"
                 className="w-full gap-2 text-xs"
                 onClick={() => onCopyRoutine(routine)}
+                disabled={isCopying}
               >
-                <Copy size={13} />
-                Copy to my routines
+                {isCopying ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <Copy size={13} />
+                )}
+                {isCopying ? "Copying..." : "Copy to my routines"}
               </Button>
             </div>
           )}
 
           {/* Days */}
-          {routine.days.map((day) => (
-            <div key={day.id}>
-              {/* Day header */}
-              <button
-                className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-muted/50 transition-colors"
-                onClick={() =>
-                  setExpandedDay(expandedDay === day.id ? null : day.id)
-                }
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-muted-foreground w-10 shrink-0">
-                    Day {day.day_number}
-                  </span>
-                  <span className="text-sm font-medium text-left">
-                    {day.name}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs text-muted-foreground">
-                    {day.exercises.length} exercises
-                  </span>
-                  {expandedDay === day.id ? (
-                    <ChevronUp size={14} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={14} className="text-muted-foreground" />
-                  )}
-                </div>
-              </button>
+          {routine.days.map((day) => {
+            const isStarting = startingId === day.id;
 
-              {/* Day exercises */}
-              {expandedDay === day.id && (
-                <div className="flex flex-col gap-1 px-4 pb-3">
-                  {day.exercises.map((de) => (
-                    <div
-                      key={de.id}
-                      className="flex items-center justify-between py-1.5"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Dumbbell
-                          size={13}
-                          className="text-muted-foreground shrink-0"
-                        />
-                        <span className="text-sm">{de.exercise.name}</span>
+            return (
+              <div key={day.id}>
+                <button
+                  className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-muted/50 transition-colors"
+                  onClick={() =>
+                    setExpandedDay(expandedDay === day.id ? null : day.id)
+                  }
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-muted-foreground w-10 shrink-0">
+                      Day {day.day_number}
+                    </span>
+                    <span className="text-sm font-medium text-left">
+                      {day.name}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs text-muted-foreground">
+                      {day.exercises.length} exercises
+                    </span>
+                    {expandedDay === day.id ? (
+                      <ChevronUp size={14} className="text-muted-foreground" />
+                    ) : (
+                      <ChevronDown
+                        size={14}
+                        className="text-muted-foreground"
+                      />
+                    )}
+                  </div>
+                </button>
+
+                {expandedDay === day.id && (
+                  <div className="flex flex-col gap-1 px-4 pb-3">
+                    {day.exercises.map((de) => (
+                      <div
+                        key={de.id}
+                        className="flex items-center justify-between py-1.5"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Dumbbell
+                            size={13}
+                            className="text-muted-foreground shrink-0"
+                          />
+                          <span className="text-sm">{de.exercise.name}</span>
+                        </div>
+                        <span className="text-xs text-muted-foreground shrink-0">
+                          {de.default_sets} × {de.default_reps}
+                        </span>
                       </div>
-                      <span className="text-xs text-muted-foreground shrink-0">
-                        {de.default_sets} × {de.default_reps}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
 
-                  {/* Start session button */}
-                  <Button
-                    size="sm"
-                    className="w-full mt-2 gap-2"
-                    onClick={() => onStartSession(day.id)}
-                  >
-                    <Play size={13} />
-                    Start workout
-                  </Button>
-                </div>
-              )}
-            </div>
-          ))}
+                    <Button
+                      size="sm"
+                      className="w-full mt-2 gap-2"
+                      onClick={() => onStartSession(day.id, day)}
+                      disabled={isStarting}
+                    >
+                      {isStarting ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Play size={13} />
+                      )}
+                      {isStarting ? "Starting..." : "Start workout"}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
