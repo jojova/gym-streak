@@ -1,4 +1,4 @@
-import { Outlet, NavLink } from "react-router-dom";
+import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   Dumbbell,
   LayoutDashboard,
@@ -20,6 +20,17 @@ const navItems = [
 export default function AppLayout() {
   const { isLoading, isGuest } = useAuthStore();
 
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  function handleLogoClick() {
+    if (location.pathname === "/dashboard") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      navigate("/dashboard");
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -32,12 +43,12 @@ export default function AppLayout() {
     <div className="flex flex-col min-h-screen max-w-md mx-auto relative">
       {/* Header */}
       <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+        <button onClick={handleLogoClick} className="flex items-center gap-2">
           <Flame className="text-primary" size={20} />
           <span className="font-semibold text-base tracking-tight">
             Gym Streak
           </span>
-        </div>
+        </button>
 
         {isGuest ? (
           <NavLink to="/login">
