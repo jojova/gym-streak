@@ -5,9 +5,13 @@ import {
   ListChecks,
   Flame,
   LogIn,
+  Sun,
+  Moon,
+  Monitor,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
+import { useThemeStore } from "@/store/themeStore";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 
@@ -17,9 +21,15 @@ const navItems = [
   { to: "/exercises", label: "Exercises", icon: Dumbbell },
 ];
 
+function ThemeIcon({ theme }: { theme: "light" | "dark" | "system" }) {
+  if (theme === "light") return <Sun size={16} />;
+  if (theme === "dark") return <Moon size={16} />;
+  return <Monitor size={16} />;
+}
+
 export default function AppLayout() {
   const { isLoading, isGuest } = useAuthStore();
-
+  const { theme, setTheme } = useThemeStore();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -29,6 +39,12 @@ export default function AppLayout() {
     } else {
       navigate("/dashboard");
     }
+  }
+
+  function cycleTheme() {
+    if (theme === "system") setTheme("light");
+    else if (theme === "light") setTheme("dark");
+    else setTheme("system");
   }
 
   if (isLoading) {
@@ -41,39 +57,46 @@ export default function AppLayout() {
 
   return (
     <div className="flex flex-col min-h-screen max-w-md mx-auto relative">
-      {/* Header */}
       <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
         <button onClick={handleLogoClick} className="flex items-center gap-2">
-          <Flame className="text-primary" size={20} />
+          <Flame className="text-orange-500" size={20} />
           <span className="font-semibold text-base tracking-tight">
-            Gym Streak
+            GymStreak
           </span>
         </button>
 
-        {isGuest ? (
-          <NavLink to="/login">
-            <Button variant="outline" size="sm" className="gap-1.5">
-              <LogIn size={14} />
-              Sign in
-            </Button>
-          </NavLink>
-        ) : (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => supabase.auth.signOut()}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={cycleTheme}
+            className="text-muted-foreground hover:text-foreground transition-colors p-1"
+            title={`Theme: ${theme}`}
           >
-            Sign out
-          </Button>
-        )}
+            <ThemeIcon theme={theme} />
+          </button>
+
+          {isGuest ? (
+            <NavLink to="/login">
+              <Button variant="outline" size="sm" className="gap-1.5">
+                <LogIn size={14} />
+                Sign in
+              </Button>
+            </NavLink>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => supabase.auth.signOut()}
+            >
+              Sign out
+            </Button>
+          )}
+        </div>
       </header>
 
-      {/* Page content */}
       <main className="flex-1 overflow-y-auto pb-20">
         <Outlet />
       </main>
 
-      {/* Bottom nav */}
       <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-background border-t flex items-center justify-around px-2 py-2 z-10">
         {navItems.map(({ to, label, icon: Icon }) => (
           <NavLink

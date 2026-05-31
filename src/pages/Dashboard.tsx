@@ -14,6 +14,7 @@ import { useDashboard } from "@/features/dashboard/useDashboard";
 import { startSession } from "@/features/routine/routineService";
 import { useState } from "react";
 import { toast } from "sonner";
+import WorkoutCalendar from "@/features/dashboard/WorkoutCalendar";
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr);
@@ -68,7 +69,7 @@ export default function Dashboard() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] px-6 text-center gap-4">
         <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
-          <Flame size={28} className="text-primary" />
+          <Flame size={15} className="text-orange-500" />
         </div>
         <div>
           <h2 className="text-xl font-bold mb-1">Track your progress</h2>
@@ -299,6 +300,18 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+
+      {/* Calendar */}
+      <div>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+          This month
+        </h2>
+        <Card>
+          <CardContent className="px-4 pt-4 pb-3">
+            <WorkoutCalendar userId={user!.id} currentStreak={streak} />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
