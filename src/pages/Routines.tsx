@@ -84,7 +84,14 @@ export default function Routines() {
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-xl font-bold tracking-tight">Routines</h1>
         {user && (
-          <Button size="sm" className="gap-1.5">
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5"
+            onClick={() =>
+              toast.info("Coming soon! Use our templates to get started.")
+            }
+          >
             <Plus size={14} />
             New
           </Button>
