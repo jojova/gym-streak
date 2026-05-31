@@ -133,13 +133,23 @@ create table personal_records (
   exercise_id          uuid not null references exercises(id) on delete cascade,
   best_weight          numeric(6,2),
   best_reps            int,
-  best_volume          numeric(8,2),  -- weight * reps, single set
+  best_volume          numeric(8,2),
   achieved_at          timestamptz not null,
   session_set_id       uuid references session_sets(id) on delete set null,
   created_at           timestamptz not null default now(),
   updated_at           timestamptz not null default now(),
   unique (user_id, exercise_id)
 );
+
+-- ─────────────────────────────────────────
+-- ANON READ GRANTS
+-- Only public/template data is exposed to unauthenticated users
+-- Private tables (profiles, sessions, sets, PRs) are never granted
+-- ─────────────────────────────────────────
+grant select on exercises to anon;
+grant select on routines to anon;
+grant select on routine_days to anon;
+grant select on routine_day_exercises to anon;
 
 -- ─────────────────────────────────────────
 -- ROW LEVEL SECURITY
@@ -158,10 +168,8 @@ alter table personal_records enable row level security;
 create policy "profiles: own row" on profiles
   for all using (auth.uid() = id);
 
--- Exercises: global ones readable by all (including guests), custom ones by owner
-grant select on exercises to anon;
-
-create policy "exercises: read global" on exercises
+-- Exercises: global ones readable by all (including guests), custom ones by owner only
+create policy "exercises: read" on exercises
   for select using (is_custom = false or created_by = auth.uid());
 
 create policy "exercises: insert own" on exercises
@@ -173,7 +181,7 @@ create policy "exercises: update own" on exercises
 create policy "exercises: delete own" on exercises
   for delete using (created_by = auth.uid());
 
--- Routines: templates readable by all, own routines by owner
+-- Routines: templates readable by all, own routines by owner only
 create policy "routines: read" on routines
   for select using (is_template = true or user_id = auth.uid());
 
@@ -186,7 +194,7 @@ create policy "routines: update" on routines
 create policy "routines: delete" on routines
   for delete using (user_id = auth.uid());
 
--- Routine days: follow parent routine access
+-- Routine days: readable if parent routine is a template or owned by user
 create policy "routine_days: read" on routine_days
   for select using (
     exists (
@@ -205,7 +213,7 @@ create policy "routine_days: write" on routine_days
     )
   );
 
--- Routine day exercises: follow parent routine access
+-- Routine day exercises: readable if parent routine is a template or owned by user
 create policy "routine_day_exercises: read" on routine_day_exercises
   for select using (
     exists (
@@ -226,7 +234,7 @@ create policy "routine_day_exercises: write" on routine_day_exercises
     )
   );
 
--- Sessions and below: own rows only
+-- Sessions and below: strictly own rows only, never public
 create policy "workout_sessions: own" on workout_sessions
   for all using (user_id = auth.uid());
 
