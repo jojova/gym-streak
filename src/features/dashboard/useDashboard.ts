@@ -24,6 +24,7 @@ export interface DashboardData {
   suggestedRoutine: RoutineWithDays | null;
   weeklyCount: number;
   streak: number;
+  inProgressSession: { id: string; dayName: string } | null;
 }
 
 interface RawSession {
@@ -55,6 +56,7 @@ export function useDashboard(userId: string) {
     suggestedRoutine: null,
     weeklyCount: 0,
     streak: 0,
+    inProgressSession: null,
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,15 +73,15 @@ export function useDashboard(userId: string) {
         .from("workout_sessions")
         .select(
           `
-          id, date, started_at, ended_at,
-          routine_day:routine_days (
-            id, name,
-            routine:routines ( id, name )
-          )
-        `,
+    id, date, started_at, ended_at,
+    routine_day:routine_days (
+      id, name,
+      routine:routines ( id, name )
+    )
+  `,
         )
         .eq("user_id", userId)
-        .order("date", { ascending: false })
+        .order("started_at", { ascending: false })
         .limit(10);
 
       if (cancelled) return;
@@ -123,14 +125,25 @@ export function useDashboard(userId: string) {
           set_count: setCounts[s.id] ?? 0,
         }));
 
-      // 3. Weekly count
+      // 3. Check for in-progress session
+      const inProgressSession =
+        rawSessions.find((s) => s.started_at && !s.ended_at) ?? null;
+
+      const inProgress = inProgressSession
+        ? {
+            id: inProgressSession.id,
+            dayName: inProgressSession.routine_day?.name ?? "Workout",
+          }
+        : null;
+
+      // 4. Weekly count
       const weekAgo = new Date();
       weekAgo.setDate(weekAgo.getDate() - 7);
       const weeklyCount = rawSessions.filter(
         (s) => new Date(s.date) >= weekAgo,
       ).length;
 
-      // 4. Streak
+      // 5. Streak
       const sessionDates = new Set(rawSessions.map((s) => s.date));
       let streak = 0;
       const cursor = new Date();
@@ -203,6 +216,7 @@ export function useDashboard(userId: string) {
         suggestedRoutine,
         weeklyCount,
         streak,
+        inProgressSession: inProgress,
       });
       setIsLoading(false);
     }

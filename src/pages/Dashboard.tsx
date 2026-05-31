@@ -133,7 +133,35 @@ export default function Dashboard() {
       </div>
 
       {/* Suggested workout */}
-      {suggestedDay && suggestedRoutine ? (
+      {data.inProgressSession ? (
+        <div>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+            In progress
+          </h2>
+          <Card className="overflow-hidden border-primary/50">
+            <CardContent className="px-4 py-4 flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-sm">
+                  {data.inProgressSession.dayName}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Session in progress
+                </p>
+              </div>
+              <Button
+                size="sm"
+                className="gap-1.5"
+                onClick={() =>
+                  navigate(`/session/${data.inProgressSession!.id}`)
+                }
+              >
+                <Play size={13} />
+                Continue
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      ) : suggestedDay && suggestedRoutine ? (
         <div>
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
             Up next
