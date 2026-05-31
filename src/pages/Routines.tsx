@@ -11,12 +11,12 @@ import {
 } from "@/features/routine/routineService";
 import { useAuthStore } from "@/store/authStore";
 import type { RoutineWithDays } from "@/hooks/useRoutines";
+import { toast } from "sonner";
 
 export default function Routines() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { templates, myRoutines, isLoading, error, refresh } = useRoutines();
-  const [actionError, setActionError] = useState<string | null>(null);
   const [copying, setCopying] = useState<string | null>(null);
   const [starting, setStarting] = useState<string | null>(null);
 
@@ -30,7 +30,6 @@ export default function Routines() {
     }
 
     setStarting(routineDayId);
-    setActionError(null);
 
     const { sessionId, error } = await startSession(
       routineDayId,
@@ -39,7 +38,7 @@ export default function Routines() {
     );
 
     if (error || !sessionId) {
-      setActionError(error ?? "Failed to start session");
+      toast.error(error ?? "Failed to start session");
     } else {
       navigate(`/session/${sessionId}`);
     }
@@ -54,12 +53,11 @@ export default function Routines() {
     }
 
     setCopying(routine.id);
-    setActionError(null);
 
     const { error } = await copyRoutineFromTemplate(routine, user.id);
 
     if (error) {
-      setActionError(error);
+      toast.error(error ?? "Failed to copy routine");
     } else {
       refresh();
     }
@@ -92,12 +90,6 @@ export default function Routines() {
           </Button>
         )}
       </div>
-
-      {actionError && (
-        <p className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-md mb-3">
-          {actionError}
-        </p>
-      )}
 
       <Tabs defaultValue="templates" className="flex-1">
         <TabsList className="w-full mb-4">

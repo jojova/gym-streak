@@ -13,6 +13,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useDashboard } from "@/features/dashboard/useDashboard";
 import { startSession } from "@/features/routine/routineService";
 import { useState } from "react";
+import { toast } from "sonner";
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr);
@@ -54,7 +55,9 @@ export default function Dashboard() {
       data.suggestedDay,
     );
 
-    if (!error && sessionId) {
+    if (error || !sessionId) {
+      toast.error(error ?? "Failed to start session");
+    } else {
       navigate(`/session/${sessionId}`);
     }
     setStarting(false);

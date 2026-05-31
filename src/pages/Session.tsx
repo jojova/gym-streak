@@ -7,6 +7,7 @@ import { useSession } from "@/features/session/useSession";
 import SetRow from "@/features/session/SetRow";
 import RestTimer from "@/features/session/RestTimer";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 const REST_SECONDS = 90;
 
@@ -39,7 +40,10 @@ export default function Session() {
       })
       .eq("id", setId);
 
-    if (error) return;
+    if (error) {
+      toast.error("Failed to save set");
+      return;
+    }
 
     // Update local state immediately for responsiveness
     setExercises((prev) =>
@@ -63,10 +67,16 @@ export default function Session() {
     if (!sessionId) return;
     setFinishing(true);
 
-    await supabase
+    const { error: finishError } = await supabase
       .from("workout_sessions")
       .update({ ended_at: new Date().toISOString() })
       .eq("id", sessionId);
+
+    if (finishError) {
+      toast.error("Failed to finish workout");
+      setFinishing(false);
+      return;
+    }
 
     navigate("/dashboard");
   }

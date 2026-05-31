@@ -12,10 +12,13 @@ import NotFound from "@/pages/NotFound";
 import AppLayout from "@/components/AppLayout";
 import AuthProvider from "@/components/AuthProvider";
 
+import { Toaster } from "sonner";
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <Toaster position="top-center" richColors />
         <Routes>
           {/* Public */}
           <Route path="/login" element={<Login />} />

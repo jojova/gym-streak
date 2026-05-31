@@ -1,9 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import ExerciseList from "@/features/exercises/ExerciseList";
 import { useExercises } from "@/features/exercises/useExercises";
 import type { ExerciseCategory } from "@/types/database";
+import { toast } from "sonner";
 
 const CATEGORIES: { value: ExerciseCategory | "all"; label: string }[] = [
   { value: "all", label: "All" },
@@ -21,11 +22,15 @@ const CATEGORIES: { value: ExerciseCategory | "all"; label: string }[] = [
 ];
 
 export default function Exercises() {
-  const { exercises, isLoading, error } = useExercises();
+  const { exercises, error } = useExercises();
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<
     ExerciseCategory | "all"
   >("all");
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
 
   const filtered = useMemo(() => {
     return exercises.filter((e) => {
@@ -79,15 +84,7 @@ export default function Exercises() {
 
       {/* List */}
       <div className="flex-1 overflow-y-auto">
-        {isLoading ? (
-          <p className="text-center text-muted-foreground text-sm py-12">
-            Loading exercises...
-          </p>
-        ) : error ? (
-          <p className="text-center text-destructive text-sm py-12">{error}</p>
-        ) : (
-          <ExerciseList exercises={filtered} />
-        )}
+        <ExerciseList exercises={filtered} />
       </div>
     </div>
   );
