@@ -1,19 +1,15 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-
-// Pages
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Toaster } from "sonner";
+import AuthProvider from "@/components/AuthProvider";
+import ThemeProvider from "@/components/ThemeProvider";
+import AppLayout from "@/components/AppLayout";
+import RootRedirect from "@/components/RootRedirect";
 import Dashboard from "@/pages/Dashboard";
 import Routines from "@/pages/Routines";
 import Session from "@/pages/Session";
 import Exercises from "@/pages/Exercises";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/NotFound";
-
-// Layout
-import AppLayout from "@/components/AppLayout";
-import AuthProvider from "@/components/AuthProvider";
-import ThemeProvider from "@/components/ThemeProvider";
-
-import { Toaster } from "sonner";
 
 export default function App() {
   return (
@@ -22,19 +18,14 @@ export default function App() {
         <AuthProvider>
           <Toaster position="top-center" richColors />
           <Routes>
-            {/* Public */}
             <Route path="/login" element={<Login />} />
-
-            {/* App */}
+            <Route path="/" element={<RootRedirect />} />
             <Route element={<AppLayout />}>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/routines" element={<Routines />} />
               <Route path="/session/:sessionId" element={<Session />} />
               <Route path="/exercises" element={<Exercises />} />
             </Route>
-
-            {/* Fallback */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
@@ -42,4 +33,3 @@ export default function App() {
     </BrowserRouter>
   );
 }
-
