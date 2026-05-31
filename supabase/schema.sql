@@ -142,14 +142,24 @@ create table personal_records (
 );
 
 -- ─────────────────────────────────────────
--- ANON READ GRANTS
--- Only public/template data is exposed to unauthenticated users
--- Private tables (profiles, sessions, sets, PRs) are never granted
+-- GRANTS
+-- anon: read-only access to public/template data
+-- authenticated: full access (RLS policies enforce row-level restrictions)
 -- ─────────────────────────────────────────
 grant select on exercises to anon;
 grant select on routines to anon;
 grant select on routine_days to anon;
 grant select on routine_day_exercises to anon;
+
+grant select on exercises to authenticated;
+grant select on routines to authenticated;
+grant select on routine_days to authenticated;
+grant select on routine_day_exercises to authenticated;
+grant all on workout_sessions to authenticated;
+grant all on session_exercises to authenticated;
+grant all on session_sets to authenticated;
+grant all on personal_records to authenticated;
+grant all on profiles to authenticated;
 
 -- ─────────────────────────────────────────
 -- ROW LEVEL SECURITY
@@ -259,6 +269,23 @@ create policy "session_sets: own" on session_sets
 
 create policy "personal_records: own" on personal_records
   for all using (user_id = auth.uid());
+
+-- ─────────────────────────────────────────
+-- AUTO CREATE PROFILE ON SIGNUP
+-- ─────────────────────────────────────────
+create or replace function handle_new_user()
+returns trigger as $$
+begin
+  insert into profiles (id, weight_unit)
+  values (new.id, 'kg')
+  on conflict (id) do nothing;
+  return new;
+end;
+$$ language plpgsql security definer;
+
+create or replace trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function handle_new_user();
 
 -- ─────────────────────────────────────────
 -- AUTO UPDATE updated_at
