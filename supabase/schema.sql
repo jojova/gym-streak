@@ -151,10 +151,10 @@ grant select on routines to anon;
 grant select on routine_days to anon;
 grant select on routine_day_exercises to anon;
 
-grant select on exercises to authenticated;
-grant select on routines to authenticated;
-grant select on routine_days to authenticated;
-grant select on routine_day_exercises to authenticated;
+grant select, insert, update, delete on exercises to authenticated;
+grant select, insert, update, delete on routines to authenticated;
+grant select, insert, update, delete on routine_days to authenticated;
+grant select, insert, update, delete on routine_day_exercises to authenticated;
 grant all on workout_sessions to authenticated;
 grant all on session_exercises to authenticated;
 grant all on session_sets to authenticated;
