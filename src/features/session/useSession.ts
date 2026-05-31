@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Exercise, SessionExercise, SessionSet } from "@/types/database";
 
@@ -23,56 +23,69 @@ export function useSession(sessionId: string) {
   const [exercises, setExercises] = useState<SessionExerciseWithSets[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshCount, setRefreshCount] = useState(0);
 
-  const load = useCallback(() => {
-    setIsLoading(true);
+  useEffect(() => {
+    let cancelled = false;
 
-    supabase
-      .from("workout_sessions")
-      .select("id, date, started_at, ended_at, notes, routine_day_id")
-      .eq("id", sessionId)
-      .single()
-      .then(({ data: sessionData, error: sessionError }) => {
-        if (sessionError || !sessionData) {
-          setError(sessionError?.message ?? "Session not found");
-          setIsLoading(false);
-          return;
-        }
+    async function fetchSession() {
+      setIsLoading(true);
 
-        setSession(sessionData);
+      const { data: sessionData, error: sessionError } = await supabase
+        .from("workout_sessions")
+        .select("id, date, started_at, ended_at, notes, routine_day_id")
+        .eq("id", sessionId)
+        .single();
 
-        supabase
-          .from("session_exercises")
-          .select(
-            `
-            *,
-            exercise:exercises (*),
-            sets:session_sets (*)
-          `,
-          )
-          .eq("session_id", sessionId)
-          .order("order_index")
-          .then(({ data: exData, error: exError }) => {
-            if (exError || !exData) {
-              setError(exError?.message ?? "Failed to load exercises");
-              setIsLoading(false);
-              return;
-            }
+      if (cancelled) return;
 
-            const parsed = (exData as SessionExerciseWithSets[]).map((ex) => ({
-              ...ex,
-              sets: [...ex.sets].sort((a, b) => a.set_number - b.set_number),
-            }));
+      if (sessionError || !sessionData) {
+        setError(sessionError?.message ?? "Session not found");
+        setIsLoading(false);
+        return;
+      }
 
-            setExercises(parsed);
-            setIsLoading(false);
-          });
-      });
-  }, [sessionId]);
+      setSession(sessionData);
 
-  useState(() => {
-    load();
-  });
+      const { data: exData, error: exError } = await supabase
+        .from("session_exercises")
+        .select(
+          `
+          *,
+          exercise:exercises (*),
+          sets:session_sets (*)
+        `,
+        )
+        .eq("session_id", sessionId)
+        .order("order_index");
 
-  return { session, exercises, setExercises, isLoading, error, reload: load };
+      if (cancelled) return;
+
+      if (exError || !exData) {
+        setError(exError?.message ?? "Failed to load exercises");
+        setIsLoading(false);
+        return;
+      }
+
+      const parsed = (exData as SessionExerciseWithSets[]).map((ex) => ({
+        ...ex,
+        sets: [...ex.sets].sort((a, b) => a.set_number - b.set_number),
+      }));
+
+      setExercises(parsed);
+      setIsLoading(false);
+    }
+
+    fetchSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId, refreshCount]);
+
+  const reload = useCallback(() => {
+    setRefreshCount((c) => c + 1);
+  }, []);
+
+  return { session, exercises, setExercises, isLoading, error, reload };
 }
