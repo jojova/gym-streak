@@ -35,7 +35,7 @@ export default function AppLayout() {
         <div className="flex items-center gap-2">
           <Flame className="text-primary" size={20} />
           <span className="font-semibold text-base tracking-tight">
-            GymStreak
+            Gym Streak
           </span>
         </div>
 
