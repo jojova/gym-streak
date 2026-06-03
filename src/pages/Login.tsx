@@ -77,7 +77,7 @@ export default function Login() {
       {/* Logo */}
       <div className="flex items-center gap-2 mb-8">
         <Flame size={28} className="text-orange-500" />
-        <span className="text-2xl font-bold tracking-tight">Gym Streak</span>
+        <span className="text-2xl font-bold tracking-tight">GymStreak</span>
       </div>
 
       <Card className="w-full max-w-sm">

@@ -7,6 +7,7 @@ interface Props {
   onLogoClick?: () => void;
   isGuest?: boolean;
   onSignOut?: () => void;
+  hideLogo?: boolean;
 }
 
 function ThemeIcon({ theme }: { theme: "light" | "dark" | "system" }) {
@@ -15,7 +16,12 @@ function ThemeIcon({ theme }: { theme: "light" | "dark" | "system" }) {
   return <Monitor size={16} />;
 }
 
-export default function AppHeader({ onLogoClick, isGuest, onSignOut }: Props) {
+export default function AppHeader({
+  onLogoClick,
+  isGuest,
+  onSignOut,
+  hideLogo = false,
+}: Props) {
   const { theme, setTheme } = useThemeStore();
 
   function cycleTheme() {
@@ -26,12 +32,17 @@ export default function AppHeader({ onLogoClick, isGuest, onSignOut }: Props) {
 
   return (
     <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
-      <button onClick={onLogoClick} className="flex items-center gap-2">
-        <Flame size={20} className="text-orange-500" />
-        <span className="font-semibold text-base tracking-tight">
-          GymStreak
-        </span>
-      </button>
+      {!hideLogo ? (
+        <button onClick={onLogoClick} className="flex items-center gap-2">
+          <Flame size={20} className="text-orange-500" />
+          <span className="font-semibold text-base tracking-tight">
+            GymStreak
+          </span>
+        </button>
+      ) : (
+        <div />
+      )}
+
       <div className="flex items-center gap-2">
         <button
           onClick={cycleTheme}
