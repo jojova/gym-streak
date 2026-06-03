@@ -34,6 +34,10 @@ export default function AppLayout() {
   const location = useLocation();
 
   function handleLogoClick() {
+    if (isGuest) {
+      navigate("/");
+      return;
+    }
     if (location.pathname === "/dashboard") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
