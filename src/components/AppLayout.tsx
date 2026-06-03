@@ -37,7 +37,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen max-w-md mx-auto relative">
+    <div className="flex flex-col h-screen max-w-md mx-auto relative">
       <AppHeader
         onLogoClick={handleLogoClick}
         isGuest={isGuest}
