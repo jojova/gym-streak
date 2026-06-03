@@ -9,6 +9,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import AppHeader from "@/components/AppHeader";
 
 const features = [
   {
@@ -43,22 +44,11 @@ export default function Landing() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen max-w-md mx-auto flex flex-col bg-background">
-      {/* Header */}
-      <header className="px-4 py-3 flex items-center justify-between border-b">
-        <div className="flex items-center gap-2">
-          <Flame size={20} className="text-orange-500" />
-          <span className="font-semibold text-base tracking-tight">
-            Gym Streak
-          </span>
-        </div>
-        <button
-          onClick={() => navigate("/login")}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Sign in
-        </button>
-      </header>
+    <div className="min-h-screen max-w-md mx-auto flex flex-col">
+      <AppHeader
+        onLogoClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        isGuest
+      />
 
       {/* Hero */}
       <section className="flex flex-col px-4 pt-12 pb-8">
@@ -118,7 +108,7 @@ export default function Landing() {
       </section>
 
       {/* Bottom CTA */}
-      <section className="mt-auto px-4 py-8 border-t flex flex-col gap-3">
+      <section className="mt-auto border-t px-4 py-8 flex flex-col gap-3">
         <Button
           size="lg"
           className="w-full bg-orange-500 hover:bg-orange-600 text-white border-0"
