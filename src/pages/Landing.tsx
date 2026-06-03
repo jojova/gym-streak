@@ -49,7 +49,7 @@ export default function Landing() {
         <div className="flex items-center gap-2">
           <Flame size={20} className="text-orange-500" />
           <span className="font-semibold text-base tracking-tight">
-            GymStreak
+            Gym Streak
           </span>
         </div>
         <button

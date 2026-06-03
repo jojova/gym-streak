@@ -61,7 +61,7 @@ export default function AppLayout() {
         <button onClick={handleLogoClick} className="flex items-center gap-2">
           <Flame className="text-orange-500" size={20} />
           <span className="font-semibold text-base tracking-tight">
-            GymStreak
+            Gym Streak
           </span>
         </button>
 
