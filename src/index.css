@@ -173,3 +173,25 @@
   scrollbar-color: oklch(0.556 0 0 / 30%) transparent;
 }
 
+button,
+[role="button"],
+a,
+label[for],
+select,
+[type="checkbox"],
+[type="radio"],
+[type="submit"],
+[type="button"] {
+  cursor: pointer;
+}
+
+[disabled],
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+input,
+textarea {
+  cursor: text;
+}
+
