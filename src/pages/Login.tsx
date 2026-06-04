@@ -181,12 +181,6 @@ export default function Login() {
           >
             Explore routines without signing in
           </Button>
-
-          {mode === "signup" && (
-            <p className="text-xs text-muted-foreground text-center">
-              Guest data stays on this device. Sign in to sync across devices.
-            </p>
-          )}
         </CardContent>
       </Card>
     </div>
