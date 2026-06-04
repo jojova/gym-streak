@@ -58,7 +58,7 @@ async function fetchSession(sessionId: string): Promise<SessionData> {
 export function useSession(sessionId: string) {
   const { data, isLoading, error, refresh } = useSupabaseQuery(
     () => fetchSession(sessionId),
-    [sessionId],
+    sessionId,
   );
 
   const [localExercises, setLocalExercises] = useState<
