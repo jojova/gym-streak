@@ -83,12 +83,13 @@ export default function Dashboard() {
         >
           Create free account
         </Button>
-        <button
+        <Button
+          variant="outline"
           onClick={() => navigate("/login")}
-          className="text-sm text-muted-foreground underline underline-offset-2"
+          className="w-full max-w-xs"
         >
           Already have an account? Sign in
-        </button>
+        </Button>
       </div>
     );
   }
