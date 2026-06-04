@@ -129,18 +129,6 @@
   }
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
-}
-
 /* Custom scrollbar — only shows on scrollable content, matches theme */
 ::-webkit-scrollbar {
   width: 4px;

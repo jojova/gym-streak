@@ -75,13 +75,13 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 bg-background">
       {/* Logo */}
-      <div
+      <button
         onClick={() => navigate("/")}
         className="flex items-center gap-2 mb-8"
       >
         <Flame size={28} className="text-orange-500" />
         <span className="text-2xl font-bold tracking-tight">GymStreak</span>
-      </div>
+      </button>
 
       <Card className="w-full max-w-sm">
         <CardHeader className="pb-4">
