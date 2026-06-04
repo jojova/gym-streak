@@ -174,9 +174,9 @@ export default function Login() {
           <Button
             variant="outline"
             className="w-full"
-            onClick={() => navigate("/dashboard")}
+            onClick={() => navigate("/routines")}
           >
-            Continue as guest
+            Explore routines without signing in
           </Button>
 
           {mode === "signup" && (

@@ -94,11 +94,11 @@ export default function Landing() {
             </Button>
             <Button
               size="lg"
-              variant="ghost"
-              className="w-full text-muted-foreground"
-              onClick={() => navigate("/dashboard")}
+              variant="outline"
+              className="w-full"
+              onClick={() => navigate("/routines")}
             >
-              Continue as guest
+              Explore routines
             </Button>
           </div>
         </section>

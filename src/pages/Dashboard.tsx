@@ -71,21 +71,24 @@ export default function Dashboard() {
           <Flame size={28} className="text-orange-500" />
         </div>
         <div>
-          <h2 className="text-xl font-bold mb-1">Track your progress</h2>
+          <h2 className="text-xl font-bold mb-1">Sign in to get started</h2>
           <p className="text-muted-foreground text-sm">
-            Sign in to log workouts, track PRs, and see your progress over time.
+            Create a free account to log workouts, track your progress, and
+            build your routine.
           </p>
         </div>
-        <Button onClick={() => navigate("/login")} className="w-full max-w-xs">
-          Sign in to get started
-        </Button>
         <Button
-          variant="outline"
-          onClick={() => navigate("/routines")}
-          className="w-full max-w-xs"
+          onClick={() => navigate("/login")}
+          className="w-full max-w-xs bg-orange-500 hover:bg-orange-600 text-white border-0"
         >
-          Browse routines
+          Create free account
         </Button>
+        <button
+          onClick={() => navigate("/login")}
+          className="text-sm text-muted-foreground underline underline-offset-2"
+        >
+          Already have an account? Sign in
+        </button>
       </div>
     );
   }

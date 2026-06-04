@@ -28,6 +28,7 @@ export default function Routines() {
     routineDay: RoutineWithDays["days"][0],
   ) {
     if (!user) {
+      toast.info("Create a free account to start logging workouts.");
       navigate("/login");
       return;
     }
@@ -47,6 +48,7 @@ export default function Routines() {
 
   async function handleCopyRoutine(routine: RoutineWithDays) {
     if (!user) {
+      toast.info("Create a free account to start logging workouts.");
       navigate("/login");
       return;
     }
