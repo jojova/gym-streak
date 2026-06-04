@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
-import { Flame, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import AppLogo from "@/components/AppLogo";
 
 type Mode = "signin" | "signup";
 
@@ -79,7 +80,7 @@ export default function Login() {
         onClick={() => navigate("/")}
         className="flex items-center gap-2 mb-8"
       >
-        <Flame size={28} className="text-orange-500" />
+        <AppLogo size={22} />
         <span className="text-2xl font-bold tracking-tight">GymStreak</span>
       </button>
 

@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import {
-  Flame,
   Dumbbell,
   BarChart2,
   ListChecks,
@@ -11,6 +10,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AppHeader from "@/components/AppHeader";
+import AppLogo from "@/components/AppLogo";
 
 const features = [
   {
@@ -67,9 +67,7 @@ export default function Landing() {
         <section className="flex flex-col px-4 pt-10 pb-8">
           {/* App name prominent in hero */}
           <div className="flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center">
-              <Flame size={20} className="text-white" />
-            </div>
+            <AppLogo size={22} />
             <span className="text-2xl font-bold tracking-tight">GymStreak</span>
           </div>
 

@@ -1,7 +1,8 @@
-import { Flame, LogIn, Sun, Moon, Monitor } from "lucide-react";
+import { LogIn, Sun, Moon, Monitor } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useThemeStore } from "@/store/themeStore";
+import AppLogo from "./AppLogo";
 
 interface Props {
   onLogoClick?: () => void;
@@ -34,7 +35,7 @@ export default function AppHeader({
     <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
       {!hideLogo ? (
         <button onClick={onLogoClick} className="flex items-center gap-2">
-          <Flame size={20} className="text-orange-500" />
+          <AppLogo size={16} />
           <span className="font-semibold text-base tracking-tight">
             GymStreak
           </span>

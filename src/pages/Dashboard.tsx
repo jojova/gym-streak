@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Flame,
-  Calendar,
-  Play,
-  ChevronRight,
-  Dumbbell,
-  Loader2,
-} from "lucide-react";
+import { Calendar, Play, ChevronRight, Dumbbell, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuthStore } from "@/store/authStore";
@@ -18,6 +11,7 @@ import WorkoutCalendar from "@/features/dashboard/WorkoutCalendar";
 import PageWrapper from "@/components/PageWrapper";
 import SectionHeader from "@/components/SectionHeader";
 import QueryState from "@/components/QueryState";
+import AppLogo from "@/components/AppLogo";
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr);
@@ -67,9 +61,7 @@ export default function Dashboard() {
   if (isGuest) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] px-6 text-center gap-4">
-        <div className="w-14 h-14 rounded-full bg-orange-500/10 flex items-center justify-center">
-          <Flame size={28} className="text-orange-500" />
-        </div>
+        <AppLogo size={28} className="mx-auto mb-2" />
         <div>
           <h2 className="text-xl font-bold mb-1">Sign in to get started</h2>
           <p className="text-muted-foreground text-sm">
@@ -111,7 +103,7 @@ export default function Dashboard() {
             <Card>
               <CardContent className="pt-4 pb-3 px-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <Flame size={15} className="text-orange-500" />
+                  <AppLogo size={15} />
                   <span className="text-xs text-muted-foreground">Streak</span>
                 </div>
                 <p className="text-2xl font-bold">{streak}</p>
