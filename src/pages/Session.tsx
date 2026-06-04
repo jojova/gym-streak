@@ -52,7 +52,7 @@ export default function Session() {
     }
 
     setExercises((prev) =>
-      prev.map((ex) => {
+      (prev ?? []).map((ex) => {
         if (ex.id !== exerciseId) return ex;
         return {
           ...ex,
@@ -80,7 +80,7 @@ export default function Session() {
     }
 
     setExercises((prev) =>
-      prev.map((ex) => {
+      (prev ?? []).map((ex) => {
         if (ex.id !== exerciseId) return ex;
         return {
           ...ex,
@@ -119,7 +119,7 @@ export default function Session() {
     }
 
     setExercises((prev) =>
-      prev.map((ex) =>
+      (prev ?? []).map((ex) =>
         ex.id === exerciseId ? { ...ex, sets: [...ex.sets, newSet] } : ex,
       ),
     );
@@ -137,7 +137,7 @@ export default function Session() {
     }
 
     setExercises((prev) =>
-      prev.map((ex) => {
+      (prev ?? []).map((ex) => {
         if (ex.id !== exerciseId) return ex;
         const updatedSets = ex.sets
           .filter((s) => s.id !== setId)
@@ -208,7 +208,7 @@ export default function Session() {
   const progress = totalSets > 0 ? (completedSets / totalSets) * 100 : 0;
 
   return (
-    <div className="flex flex-col min-h-screen max-w-md mx-auto">
+    <div className="flex flex-col h-screen max-w-md mx-auto">
       {/* Header */}
       <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
         <button onClick={() => navigate(-1)} className="text-muted-foreground">

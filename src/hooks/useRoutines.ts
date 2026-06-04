@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { useSupabaseQuery } from "@/hooks/useSupabaseQuery";
 import type {
   Routine,
   RoutineDay,
@@ -15,67 +15,51 @@ export interface RoutineWithDays extends Routine {
   days: RoutineDayWithExercises[];
 }
 
-export function useRoutines() {
-  const [templates, setTemplates] = useState<RoutineWithDays[]>([]);
-  const [myRoutines, setMyRoutines] = useState<RoutineWithDays[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshCount, setRefreshCount] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function fetchRoutines() {
-      setIsLoading(true);
-
-      const { data, error } = await supabase
-        .from("routines")
-        .select(
-          `
+async function fetchRoutines(): Promise<{
+  templates: RoutineWithDays[];
+  myRoutines: RoutineWithDays[];
+}> {
+  const { data, error } = await supabase
+    .from("routines")
+    .select(
+      `
+      *,
+      days:routine_days (
+        *,
+        exercises:routine_day_exercises (
           *,
-          days:routine_days (
-            *,
-            exercises:routine_day_exercises (
-              *,
-              exercise:exercises (*)
-            )
-          )
-        `,
+          exercise:exercises (*)
         )
-        .order("created_at", { ascending: true });
+      )
+    `,
+    )
+    .order("created_at", { ascending: true });
 
-      if (cancelled) return;
+  if (error) throw new Error(error.message);
 
-      if (error) {
-        setError(error.message);
-        setIsLoading(false);
-        return;
-      }
+  const routines = (data ?? []) as RoutineWithDays[];
 
-      const routines = (data ?? []) as RoutineWithDays[];
+  routines.forEach((r) => {
+    r.days.sort((a, b) => a.day_number - b.day_number);
+    r.days.forEach((d) => {
+      d.exercises.sort((a, b) => a.order_index - b.order_index);
+    });
+  });
 
-      routines.forEach((r) => {
-        r.days.sort((a, b) => a.day_number - b.day_number);
-        r.days.forEach((d) => {
-          d.exercises.sort((a, b) => a.order_index - b.order_index);
-        });
-      });
+  return {
+    templates: routines.filter((r) => r.is_template),
+    myRoutines: routines.filter((r) => !r.is_template),
+  };
+}
 
-      setTemplates(routines.filter((r) => r.is_template));
-      setMyRoutines(routines.filter((r) => !r.is_template));
-      setIsLoading(false);
-    }
+export function useRoutines() {
+  const { data, isLoading, error, refresh } = useSupabaseQuery(fetchRoutines);
 
-    fetchRoutines();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshCount]);
-
-  function refresh() {
-    setRefreshCount((c) => c + 1);
-  }
-
-  return { templates, myRoutines, isLoading, error, refresh };
+  return {
+    templates: data?.templates ?? [],
+    myRoutines: data?.myRoutines ?? [],
+    isLoading,
+    error,
+    refresh,
+  };
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,6 +10,9 @@ import {
   startSession,
 } from "@/features/routine/routineService";
 import { useAuthStore } from "@/store/authStore";
+import QueryState from "@/components/QueryState";
+import PageWrapper from "@/components/PageWrapper";
+import PageHeader from "@/components/PageHeader";
 import type { RoutineWithDays } from "@/hooks/useRoutines";
 import { toast } from "sonner";
 
@@ -28,21 +31,17 @@ export default function Routines() {
       navigate("/login");
       return;
     }
-
     setStarting(routineDayId);
-
     const { sessionId, error } = await startSession(
       routineDayId,
       user.id,
       routineDay,
     );
-
     if (error || !sessionId) {
       toast.error(error ?? "Failed to start session");
     } else {
       navigate(`/session/${sessionId}`);
     }
-
     setStarting(null);
   }
 
@@ -51,55 +50,40 @@ export default function Routines() {
       navigate("/login");
       return;
     }
-
     setCopying(routine.id);
-
     const { error } = await copyRoutineFromTemplate(routine, user.id);
-
     if (error) {
       toast.error(error ?? "Failed to copy routine");
     } else {
+      toast.success("Routine copied to My Routines");
       refresh();
     }
-
     setCopying(null);
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 size={20} className="animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <p className="text-center text-destructive text-sm py-12 px-4">{error}</p>
-    );
-  }
-
   return (
-    <div className="flex flex-col h-full px-4 pt-4">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-xl font-bold tracking-tight">Routines</h1>
-        {user && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-1.5"
-            onClick={() =>
-              toast.info("Coming soon! Use our templates to get started.")
-            }
-          >
-            <Plus size={14} />
-            New
-          </Button>
-        )}
-      </div>
+    <PageWrapper>
+      <PageHeader
+        title="Routines"
+        action={
+          user && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              onClick={() =>
+                toast.info("Coming soon! Use our templates to get started.")
+              }
+            >
+              <Plus size={14} />
+              New
+            </Button>
+          )
+        }
+      />
 
-      <Tabs defaultValue="templates" className="flex-1">
-        <TabsList className="w-full mb-4">
+      <Tabs defaultValue="templates">
+        <TabsList className="w-full">
           <TabsTrigger value="templates" className="flex-1">
             Templates
           </TabsTrigger>
@@ -108,21 +92,28 @@ export default function Routines() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="templates" className="flex flex-col gap-3">
-          {templates.map((routine) => (
-            <RoutineCard
-              key={routine.id}
-              routine={routine}
-              isTemplate
-              onStartSession={(dayId, day) => handleStartSession(dayId, day)}
-              onCopyRoutine={handleCopyRoutine}
-              copyingId={copying}
-              startingId={starting}
-            />
-          ))}
+        <TabsContent value="templates" className="flex flex-col gap-3 mt-4">
+          <QueryState
+            isLoading={isLoading}
+            error={error}
+            isEmpty={templates.length === 0}
+            emptyMessage="No templates available."
+          >
+            {templates.map((routine) => (
+              <RoutineCard
+                key={routine.id}
+                routine={routine}
+                isTemplate
+                onStartSession={(dayId, day) => handleStartSession(dayId, day)}
+                onCopyRoutine={handleCopyRoutine}
+                copyingId={copying}
+                startingId={starting}
+              />
+            ))}
+          </QueryState>
         </TabsContent>
 
-        <TabsContent value="mine" className="flex flex-col gap-3">
+        <TabsContent value="mine" className="flex flex-col gap-3 mt-4">
           {!user ? (
             <div className="flex flex-col items-center gap-3 py-12">
               <p className="text-center text-muted-foreground text-sm">
@@ -132,24 +123,27 @@ export default function Routines() {
                 Sign in
               </Button>
             </div>
-          ) : myRoutines.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-12">
-              <p className="text-center text-muted-foreground text-sm">
-                No routines yet. Copy a template or create your own.
-              </p>
-            </div>
           ) : (
-            myRoutines.map((routine) => (
-              <RoutineCard
-                key={routine.id}
-                routine={routine}
-                onStartSession={(dayId, day) => handleStartSession(dayId, day)}
-                startingId={starting}
-              />
-            ))
+            <QueryState
+              isLoading={isLoading}
+              error={error}
+              isEmpty={myRoutines.length === 0}
+              emptyMessage="No routines yet. Copy a template or create your own."
+            >
+              {myRoutines.map((routine) => (
+                <RoutineCard
+                  key={routine.id}
+                  routine={routine}
+                  onStartSession={(dayId, day) =>
+                    handleStartSession(dayId, day)
+                  }
+                  startingId={starting}
+                />
+              ))}
+            </QueryState>
           )}
         </TabsContent>
       </Tabs>
-    </div>
+    </PageWrapper>
   );
 }

@@ -1,10 +1,11 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import ExerciseList from "@/features/exercises/ExerciseList";
 import { useExercises } from "@/features/exercises/useExercises";
+import QueryState from "@/components/QueryState";
+import PageHeader from "@/components/PageHeader";
 import type { ExerciseCategory } from "@/types/database";
-import { toast } from "sonner";
 
 const CATEGORIES: { value: ExerciseCategory | "all"; label: string }[] = [
   { value: "all", label: "All" },
@@ -22,15 +23,11 @@ const CATEGORIES: { value: ExerciseCategory | "all"; label: string }[] = [
 ];
 
 export default function Exercises() {
-  const { exercises, error } = useExercises();
+  const { exercises, isLoading, error } = useExercises();
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<
     ExerciseCategory | "all"
   >("all");
-
-  useEffect(() => {
-    if (error) toast.error(error);
-  }, [error]);
 
   const filtered = useMemo(() => {
     return exercises.filter((e) => {
@@ -43,11 +40,9 @@ export default function Exercises() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Page header */}
       <div className="px-4 pt-4 pb-2 flex flex-col gap-3">
-        <h1 className="text-xl font-bold tracking-tight">Exercises</h1>
+        <PageHeader title="Exercises" />
 
-        {/* Search */}
         <div className="relative">
           <Search
             size={15}
@@ -61,7 +56,6 @@ export default function Exercises() {
           />
         </div>
 
-        {/* Category filter pills */}
         <div
           className="flex gap-2 pb-1 overflow-x-auto"
           style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
@@ -82,9 +76,15 @@ export default function Exercises() {
         </div>
       </div>
 
-      {/* List */}
       <div className="flex-1 overflow-y-auto">
-        <ExerciseList exercises={filtered} />
+        <QueryState
+          isLoading={isLoading}
+          error={error}
+          isEmpty={filtered.length === 0}
+          emptyMessage="No exercises found."
+        >
+          <ExerciseList exercises={filtered} />
+        </QueryState>
       </div>
     </div>
   );

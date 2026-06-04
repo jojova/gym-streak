@@ -20,10 +20,10 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<RootRedirect />} />
+            <Route path="/session/:sessionId" element={<Session />} />
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/routines" element={<Routines />} />
-              <Route path="/session/:sessionId" element={<Session />} />
               <Route path="/exercises" element={<Exercises />} />
             </Route>
             <Route path="*" element={<NotFound />} />
