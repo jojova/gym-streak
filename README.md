@@ -19,6 +19,8 @@ A workout tracking web application for logging gym sessions, managing routines, 
 | Landing | Routines |
 | --- | --- |
 | ![Landing](docs/screenshots/landing.png) | ![Routines](docs/screenshots/routines.png) |
+| **Dashboard** | **Workout Calendar** |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Workout Calendar](docs/screenshots/calendar.png) |
 
 ## Project Structure
 
