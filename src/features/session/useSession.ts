@@ -71,10 +71,26 @@ export function useSession(sessionId: string) {
     setLocalExercises(null);
   }, []);
 
+  const updateExercises = useCallback(
+    (
+      updater:
+        | SessionExerciseWithSets[]
+        | null
+        | ((prev: SessionExerciseWithSets[]) => SessionExerciseWithSets[]),
+    ) => {
+      if (typeof updater === "function") {
+        setLocalExercises((prev) => updater(prev ?? data?.exercises ?? []));
+      } else {
+        setLocalExercises(updater);
+      }
+    },
+    [data],
+  );
+
   return {
     session: data ?? null,
     exercises,
-    setExercises: setLocalExercises,
+    setExercises: updateExercises,
     isLoading,
     error,
     reload: () => {
