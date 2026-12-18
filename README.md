@@ -14,6 +14,12 @@ A workout tracking web application for logging gym sessions, managing routines, 
 - **Routine Templates:** Browse workout routine templates, copy them to your personal routines, and start sessions directly from any routine day.
 - **Exercise Library:** Searchable exercise catalog with category filtering across muscle groups.
 
+## Screenshots
+
+| Landing | Routines |
+| --- | --- |
+| ![Landing](docs/screenshots/landing.png) | ![Routines](docs/screenshots/routines.png) |
+
 ## Project Structure
 
 ```text
