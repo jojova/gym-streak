@@ -1,11 +1,10 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, Flag, Trash2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/features/session/useSession";
 import SetRow from "@/features/session/SetRow";
-import RestTimer from "@/features/session/RestTimer";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
@@ -17,21 +16,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const REST_SECONDS = 90;
-
 export default function Session() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { session, exercises, setExercises, isLoading, error } = useSession(
     sessionId!,
   );
-  const [restActive, setRestActive] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const isCompleted = !!session?.ended_at;
-  const handleDismissRest = useCallback(() => setRestActive(false), []);
 
   async function handleCompleteSet(
     exerciseId: string,
@@ -65,7 +60,9 @@ export default function Session() {
       }),
     );
 
-    if (!isCompleted) setRestActive(true);
+    if (!isCompleted) {
+      toast.info("Rest 90s before your next set", { id: "rest-timer" });
+    }
   }
 
   async function handleUncompleteSet(exerciseId: string, setId: string) {
@@ -318,10 +315,6 @@ export default function Session() {
           );
         })}
       </div>
-
-      {!isCompleted && restActive && (
-        <RestTimer seconds={REST_SECONDS} onDismiss={handleDismissRest} />
-      )}
 
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <DialogContent>
